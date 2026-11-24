@@ -70,7 +70,7 @@ The workflow has been tested using the following scenarios:
 
 ## Project Version
 
-Current Version: 1.1.0
+Current Version: 2.0.0
 
 Initial project documentation and repository setup completed.
 
