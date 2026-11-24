@@ -81,3 +81,11 @@ This section is used to document ongoing development activities.
 - Development branch created.
 - Testing Git branch and merge workflow.
 
+## Pull Request Practice
+
+This section demonstrates the GitHub Pull Request workflow.
+
+- Creating changes in a development branch.
+- Submitting changes for review before merging into main.
+
+
