@@ -67,3 +67,10 @@ The workflow has been tested using the following scenarios:
 - API keys, credentials, and access tokens are not included in the workflow files.
 - Google services are connected using authorized credentials configured in n8n.
 - AI-generated screening results are intended to support recruiters, not replace human decision-making.
+
+## Project Version
+
+Current Version: 1.0.0
+
+Initial project documentation and repository setup completed.
+
