@@ -1,91 +1,88 @@
-# CV Screening Automation V2
-An AI-powered CV screening workflow built with n8n to automate initial candidate evaluation, data processing, and screening status tracking.
+# CV Screening Automation
 
-## Project Overview
+An AI-powered CV screening workflow built with n8n, OpenRouter, and Google Sheets.
 
-This project automates the initial CV screening process using n8n and AI.
+## Overview
 
-Candidates submit their applications through Google Forms, while their CV files are stored in Google Drive. The workflow retrieves candidate information, extracts text from PDF files, and uses AI to evaluate candidates based on the applied position.
+This project automates the initial CV screening process by extracting candidate information and evaluating candidates based on the position they apply for.
 
-The screening results are stored in Google Sheets, allowing the recruitment team to monitor evaluation results and processing statuses.
+## Workflow Features
 
-## Key Features
+- Automatically retrieves candidate submissions from Google Sheets.
+- Downloads uploaded CV files.
+- Extracts text from CV documents.
+- Uses AI to extract candidate information.
+- Evaluates candidates based on the applied position.
+- Assigns a score from 0 to 100.
+- Classifies candidates as PASS or FAIL.
+- Stores screening results in Google Sheets.
 
-- **Automated Data Collection:** Retrieves candidate application data from Google Forms and Google Sheets.
-- **CV Processing:** Downloads candidate CV files from Google Drive and extracts text from PDF documents.
-- **AI-Powered Evaluation:** Uses AI to evaluate candidates based on their applied position and screening criteria.
-- **Result Storage:** Saves screening scores, recommendations, and evaluation results in Google Sheets.
-- **Status Tracking:** Tracks each candidate's processing status using PENDING, PROCESSING, SUCCESS, and FAILED.
-- **Error Handling:** Handles processing errors, including password-protected PDF files, and records error messages.
+## Information Extracted
+
+The workflow extracts:
+
+- Full name
+- Email
+- Phone number
+- Education
+- Work experience
+- Skills
+- Projects
+- LinkedIn profile
+
+## Evaluation Criteria
+
+The AI evaluator assesses candidates based on:
+
+- Education
+- Relevant work experience
+- Relevant skills
+- Projects
+
+Scoring rules:
+
+- PASS: Score >= 70
+- FAIL: Score < 70
+
+The AI is instructed not to invent information that is not available in the CV.
 
 ## Technology Stack
 
-- **Workflow Automation:** n8n
-- **Data Collection:** Google Forms
-- **File Storage:** Google Drive
-- **Results Storage:** Google Sheets
-- **AI Evaluation:** AI model integrated with n8n
-- **Document Processing:** PDF text extraction
-- **Development Environment:** Debian Linux and Visual Studio Code
-- **Version Control:** Git and GitHub
+- n8n — Workflow automation
+- OpenRouter — AI model integration
+- Google Sheets — Candidate data and screening results
+- Python — Workflow sanitization and README generation
 
-## Workflow Architecture
+## Project Structure
 
-1. **Candidate Submission:** Candidates submit their application through Google Forms.
-2. **Data Collection:** Candidate information and CV links are recorded in Google Sheets.
-3. **Pending Queue:** n8n retrieves candidates with PENDING status.
-4. **Processing:** The workflow updates the candidate status to PROCESSING.
-5. **CV Extraction:** The CV is downloaded from Google Drive and text is extracted from the PDF.
-6. **AI Evaluation:** AI evaluates the candidate based on the applied position and screening criteria.
-7. **Result Storage:** Screening results are saved to Google Sheets.
-8. **Status Update:** The candidate status is updated to SUCCESS or FAILED, depending on the processing result.
+```text
+CV-Screening-Automation/
+├── workflow/
+│   └── CV-Screening-Automation.json
+├── sanitize_workflow.py
+├── generate_readme.py
+└── README.md
+```
 
-## Testing and Error Handling
+## Setup
 
-The workflow has been tested using the following scenarios:
+1. Import the sanitized workflow JSON into your n8n instance.
+2. Configure your Google Sheets credentials.
+3. Select your own Google Spreadsheet and worksheet.
+4. Configure your OpenRouter API credentials.
+5. Review the workflow nodes and their settings.
+6. Test using dummy candidate data before production use.
 
-| Test Scenario | Expected Result | Status |
-|---|---|---|
-| Valid PDF CV | CV is processed and evaluated by AI | Passed |
-| Password-protected PDF | Processing stops and an error is recorded | Passed |
-| Candidate processing | Status changes from PENDING to PROCESSING and then SUCCESS | Passed |
+## Security Notice
 
-## Limitations and Future Improvements
+The workflow JSON shared in this repository is intended to be sanitized.
 
-### Current Limitations
-- The workflow currently supports PDF CV files.
-- AI screening results should be reviewed by a human recruiter before making hiring decisions.
+Do not publish:
+- API keys
+- Credentials
+- Private candidate information
+- Original workflow exports containing sensitive data
 
-### Future Improvements
-- Support additional document formats such as DOCX.
-- Improve AI evaluation consistency.
-- Add notification features for processing results.
+## Disclaimer
 
-## Security and Privacy
-
-- No real candidate personal data is included in this repository.
-- API keys, credentials, and access tokens are not included in the workflow files.
-- Google services are connected using authorized credentials configured in n8n.
-- AI-generated screening results are intended to support recruiters, not replace human decision-making.
-
-## Project Version
-
-Current Version: 2.0.0
-
-Initial project documentation and repository setup completed.
-
-## Development Notes
-
-This section is used to document ongoing development activities.
-
-- Development branch created.
-- Testing Git branch and merge workflow.
-
-## Pull Request Practice
-
-This section demonstrates the GitHub Pull Request workflow.
-
-- Creating changes in a development branch.
-- Submitting changes for review before merging into main.
-
-
+This project is a portfolio demonstration of AI-powered workflow automation. Screening results should be reviewed by a human recruiter before making hiring decisions.
