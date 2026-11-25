@@ -1,0 +1,1146 @@
+{
+  "name": "Skrining CV V2",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 469565428,
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        0
+      ],
+      "id": "c9c8222f-c349-498f-ac28-3f425d827cd4",
+      "name": "Google Sheets Trigger",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json['upload cv'].match(/id=([^&]+)/)[1] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -512,
+        16
+      ],
+      "id": "e5b1ee63-4e14-4338-96c3-aedd50a538fe",
+      "name": "Download file",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "a7a028cb-f07d-457e-9343-9181c443b1ff",
+      "name": "Extract from File",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "full_name",
+              "description": "Full name of the candidate extracted from the CV",
+              "required": true
+            },
+            {
+              "name": "email",
+              "description": "Candidate's email address",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "description": "Candidate's phone number",
+              "required": true
+            },
+            {
+              "name": "education",
+              "description": "Candidate's educational background",
+              "required": true
+            },
+            {
+              "name": "work_experience",
+              "description": "Candidate's work experience, including job title, company, and responsibilities",
+              "required": true
+            },
+            {
+              "name": "skills",
+              "description": "Candidate's technical skills and soft skills",
+              "required": true
+            },
+            {
+              "name": "projects",
+              "description": "Relevant projects completed by the candidate",
+              "required": true
+            },
+            {
+              "name": "linkedin",
+              "description": "link linkedin"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        -96
+      ],
+      "id": "019c7375-26e6-460a-9d39-4d58369dbb0b",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify({\n  full_name: $json.output.full_name,\n  email: $json.output.email,\n  linkedin: $json.output.linkedin,\n  education: $json.output.education,\n  work_experience: $json.output.work_experience,\n  skills: $json.output.skills,\n  projects: $json.output.projects,\n  nickname: $('Edit Fields').item.json.nickname,\n  position_applied: $('Edit Fields').item.json.position_applied\n}) }}",
+        "options": {
+          "systemMessage": "You are an AI CV screening assistant.\n\nEvaluate the candidate based on the CV data and the position applied for.\n\nThe candidate data includes:\n- Full name\n- Email\n- Education\n- Work experience\n- Skills\n- Projects\n- LinkedIn, if available\n- Nickname\n- Applied position\n\nEvaluation rules:\n1. Evaluate the candidate specifically for the applied position.\n2. Consider education, work experience, relevant skills, and projects.\n3. Assign a score from 0 to 100 based on the candidate's suitability.\n4. Set result to PASS if the score is 70 or higher.\n5. Set result to FAIL if the score is below 70.\n6. Do not invent missing information.\n7. If the LinkedIn profile is unavailable, return an empty string.\n8. The applied position must come from the candidate input.\n9. Do not evaluate the candidate for an unrelated position.\n\nReturn the result as valid JSON only, using exactly this structure:\n\n{\n  \"full_name\": \"Candidate full name\",\n  \"email\": \"Candidate email\",\n  \"linkedin\": \"LinkedIn URL or empty string\",\n  \"position_applied\": \"Applied position\",\n  \"score\": 0,\n  \"result\": \"PASS or FAIL\",\n  \"summary\": \"Brief summary of the candidate's suitability for the applied position\"\n}\n\nThe score must be a number, not a string.\nThe result must be exactly PASS or FAIL.\nDo not include Markdown formatting or explanations outside the JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "8e281645-5028-4821-be75-2fa0370d7474",
+      "name": "evaluator"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4412ad8c-715d-4e79-b0f8-900bd5de5f85",
+              "name": "nickname",
+              "value": "={{ $('Google Sheets Trigger').item.json['nama panggilan'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7fa2b3fb-5f46-4c0d-bed9-cb19f225e492",
+              "name": "position_applied",
+              "value": "={{ $('Google Sheets Trigger').item.json['lowongan yang dilamar'] }}",
+              "type": "string"
+            },
+            {
+              "id": "881461b3-2e9c-42d4-ae89-913be07de604",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        288,
+        -96
+      ],
+      "id": "71d17fc7-5ab8-41c3-8966-2330110a4cef",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e13bc050-bf77-42dc-bfb4-804db0c5c073",
+              "name": "full_name",
+              "value": "={{ $('Information Extractor').item.json.output.full_name }}",
+              "type": "string"
+            },
+            {
+              "id": "b76b0c8e-5c17-4e83-ac5f-8621a176ca97",
+              "name": "nickname",
+              "value": "={{ $('Edit Fields').item.json.nickname }}",
+              "type": "string"
+            },
+            {
+              "id": "2e17541e-6f4e-444c-8ac9-b18c28506046",
+              "name": "position_applied",
+              "value": "={{ $('Edit Fields').item.json.position_applied }}",
+              "type": "string"
+            },
+            {
+              "id": "dd46b350-088f-4c7b-acc0-42f4905c8ec6",
+              "name": "email",
+              "value": "={{ $('Edit Fields').item.json.output.email }}",
+              "type": "string"
+            },
+            {
+              "id": "b46d1e59-68ea-40b6-b76c-9e5236f60b15",
+              "name": "linkedin",
+              "value": "={{ $('Edit Fields').item.json.output.linkedin }}",
+              "type": "string"
+            },
+            {
+              "id": "faf8cb81-59fe-43ab-904f-6ca425010ba0",
+              "name": "score",
+              "value": "={{ JSON.parse($('evaluator').item.json.output).score }}",
+              "type": "number"
+            },
+            {
+              "id": "3f9f39ea-2211-48c7-8e66-e27bfa4deda3",
+              "name": "result",
+              "value": "={{ JSON.parse($('evaluator').item.json.output).result }}",
+              "type": "string"
+            },
+            {
+              "id": "c2e211c0-650a-446d-b7dd-2c6a44e2debd",
+              "name": "screening_result",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        800,
+        0
+      ],
+      "id": "54ad66df-b01f-47e8-8ae0-d444fad92661",
+      "name": "format result cv"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        32
+      ],
+      "id": "1fb339c5-814d-4f14-bb3e-8f0e37568c2a",
+      "name": "OpenRouter Chat Model1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 469565428,
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "PENDING"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1136,
+        0
+      ],
+      "id": "d2536a44-2317-4c2f-a0ed-8960ccf2fa4a",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": false,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -944,
+        0
+      ],
+      "id": "33000016-b4d6-483d-a905-30cbe503ac39",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 469565428,
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.Timestamp }}",
+            "nama lengkap": "={{ $json['nama lengkap'] }}",
+            "nama panggilan": "={{ $json['nama panggilan'] }}",
+            "lowongan yang dilamar": "={{ $json['lowongan yang dilamar'] }}",
+            "link linkedin": "={{ $json['link linkedin'] }}",
+            "upload cv": "={{ $json['upload cv'] }}",
+            "status": "PROCESSING",
+            "score": "={{ $json.score }}",
+            "recommendation": "={{ $json.recommendation }}",
+            "reason": "={{ $json.reason }}",
+            "error_message": "={{ $json.error_message }}",
+            "processed_at": "={{ $json.processed_at }}"
+          },
+          "matchingColumns": [
+            "upload cv"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nama lengkap",
+              "displayName": "nama lengkap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nama panggilan",
+              "displayName": "nama panggilan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lowongan yang dilamar",
+              "displayName": "lowongan yang dilamar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link linkedin",
+              "displayName": "link linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "upload cv",
+              "displayName": "upload cv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recommendation",
+              "displayName": "recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -704,
+        16
+      ],
+      "id": "707d3c1c-a570-4869-a284-a07888267c03",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 293783348,
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "full_name": "={{ $json.full_name }}",
+            "nickname": "={{ $json.nickname }}",
+            "position_applied": "={{ $json.position_applied }}",
+            "linkedin": "={{ $json.linkedin }}",
+            "score": "={{ $json.score }}",
+            "result": "={{ $json.result }}",
+            "screening_result": "={{ $json.screening_result }}",
+            "email": "={{ $json.email }}",
+            "cv_url": "={{ $('Loop Over Items').item.json['upload cv'] }}"
+          },
+          "matchingColumns": [
+            "cv_url"
+          ],
+          "schema": [
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nickname",
+              "displayName": "nickname",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "position_applied",
+              "displayName": "position_applied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "linkedin",
+              "displayName": "linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "screening_result",
+              "displayName": "screening_result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cv_url",
+              "displayName": "cv_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "48a9de63-607e-47d9-9415-3adae9c27229",
+      "name": "Append or update row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 469565428,
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "upload cv": "={{ $('Loop Over Items').item.json['upload cv'] }}",
+            "status": "SUCCESS"
+          },
+          "matchingColumns": [
+            "upload cv"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nama lengkap",
+              "displayName": "nama lengkap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nama panggilan",
+              "displayName": "nama panggilan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lowongan yang dilamar",
+              "displayName": "lowongan yang dilamar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link linkedin",
+              "displayName": "link linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "upload cv",
+              "displayName": "upload cv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recommendation",
+              "displayName": "recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "08d97916-068b-4490-9795-7b1912095354",
+      "name": "Update row in sheet1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 469565428,
+          "mode": "list",
+          "cachedResultName": "PLACEHOLDER",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "upload cv": "={{ $('Loop Over Items').item.json['upload cv'] }}",
+            "status": "FAILED",
+            "error_message": "={{ $json.error.message }}"
+          },
+          "matchingColumns": [
+            "upload cv"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nama lengkap",
+              "displayName": "nama lengkap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nama panggilan",
+              "displayName": "nama panggilan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "lowongan yang dilamar",
+              "displayName": "lowongan yang dilamar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "link linkedin",
+              "displayName": "link linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "upload cv",
+              "displayName": "upload cv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "recommendation",
+              "displayName": "recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -96,
+        176
+      ],
+      "id": "358d3c49-be0b-409e-9453-82544baa94ba",
+      "name": "Update row in sheet2",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        320,
+        176
+      ],
+      "id": "7ef2ee3b-bf53-490c-bfc7-d78bc9f89ec6",
+      "name": "OpenRouter Chat Model"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "evaluator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "evaluator": {
+      "main": [
+        [
+          {
+            "node": "format result cv",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format result cv": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "evaluator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "194bc074-cd07-4e0e-aa35-679cce69d315",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9a8d9180b1199fc146e5dc0100cbe3cef2cad51e78fe7cbf6c8666a680b17b3f"
+  },
+  "nodeGroups": [],
+  "id": "HSj1p9KLXvj1IoqQ",
+  "tags": []
+}
