@@ -13,3 +13,6 @@ secrets/
 *.log
 .DS_Store
 Thumbs.db
+
+# Original n8n workflow - keep private
+/workflow/Skrining CV V2 (1).json
