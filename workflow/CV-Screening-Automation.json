@@ -19,7 +19,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": 469565428,
+          "value": "YOUR_SHEET_GID",
           "mode": "list",
           "cachedResultName": "PLACEHOLDER",
           "cachedResultUrl": ""
@@ -272,7 +272,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": 469565428,
+          "value": "YOUR_SHEET_GID",
           "mode": "list",
           "cachedResultName": "PLACEHOLDER",
           "cachedResultUrl": ""
@@ -323,7 +323,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": 469565428,
+          "value": "YOUR_SHEET_GID",
           "mode": "list",
           "cachedResultName": "PLACEHOLDER",
           "cachedResultUrl": ""
@@ -495,7 +495,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": 293783348,
+          "value": "YOUR_SHEET_GID",
           "mode": "list",
           "cachedResultName": "PLACEHOLDER",
           "cachedResultUrl": ""
@@ -634,7 +634,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": 469565428,
+          "value": "YOUR_SHEET_GID",
           "mode": "list",
           "cachedResultName": "PLACEHOLDER",
           "cachedResultUrl": ""
@@ -798,7 +798,7 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": 469565428,
+          "value": "YOUR_SHEET_GID",
           "mode": "list",
           "cachedResultName": "PLACEHOLDER",
           "cachedResultUrl": ""
@@ -1135,12 +1135,10 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "194bc074-cd07-4e0e-aa35-679cce69d315",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "9a8d9180b1199fc146e5dc0100cbe3cef2cad51e78fe7cbf6c8666a680b17b3f"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
-  "id": "HSj1p9KLXvj1IoqQ",
-  "tags": []
+  "tags": [],
+  "staticData": null
 }
